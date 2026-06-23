@@ -4,7 +4,16 @@
   "description": "Transform Vue3 monolith projects into Monorepo core-package architecture (packages/core + apps/base-app). Supports 9 AI coding platforms with slash commands and 3 installation methods.",
   "author": "summer-xbw",
   "license": "MIT",
-  "keywords": ["vue3", "monorepo", "core-package", "agent-skill", "ai-coding-assistant", "pnpm", "scaffolding"],
+  "keywords": [
+    "vue3",
+    "monorepo",
+    "core-package",
+    "agent-skill",
+    "ai-coding-assistant",
+    "pnpm",
+    "scaffolding",
+    "vue"
+  ],
   "files": [
     "skills/",
     ".claude/",
@@ -28,6 +37,11 @@
   ],
   "scripts": {
     "postinstall": "node scripts/postinstall.js",
-    "preuninstall": "node scripts/preuninstall.js"
+    "preuninstall": "node scripts/preuninstall.js",
+    "test": "node --test skills/scripts/__tests__/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/summer-xbw/core-smith"
   }
 }
