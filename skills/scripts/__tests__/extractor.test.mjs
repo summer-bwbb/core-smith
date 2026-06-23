@@ -295,6 +295,40 @@ export default createRouter({ history: createWebHistory(), routes });
       assert.ok(result.includes('export const baseRoutes'));
       assert.ok(!result.includes('export default createRouter'));
     });
+
+    it('should handle nested parentheses (createWebHistory) inside createRouter', () => {
+      const input = `
+import { createRouter, createWebHistory } from 'vue-router';
+
+const routes = [
+  { path: '/', component: Home },
+  { path: '/about', component: About },
+];
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+});
+
+export default router;
+`;
+      const result = transformRouterContent(input);
+
+      assert.ok(result.includes('export const baseRoutes'), `Expected baseRoutes export: ${result}`);
+      assert.ok(
+        !result.includes('const router = createRouter'),
+        `Should not contain router creation: ${result}`,
+      );
+      assert.ok(
+        !result.includes('createWebHistory('),
+        `Should remove createRouter block containing createWebHistory(): ${result}`,
+      );
+      assert.ok(
+        !result.includes('export default router'),
+        `Should not contain default export: ${result}`,
+      );
+      assert.ok(result.includes('{ path: \'/\''), 'Should keep route definitions');
+    });
   });
 
   describe('generateBaseAppRouter()', () => {

@@ -17,6 +17,53 @@ const REWRITABLE_EXTENSIONS = new Set(['.ts', '.js', '.vue', '.mts', '.mjs', '.t
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /**
+ * Match a balanced closing parenthesis starting from an opening '(' at startIndex.
+ * @param {string} str
+ * @param {number} startIndex - index of the opening '('
+ * @returns {number} index of the matching ')', or -1 if not found
+ */
+function matchBalancedParens(str, startIndex) {
+  let depth = 0;
+  let i = startIndex;
+  while (i < str.length) {
+    if (str[i] === '(') depth++;
+    else if (str[i] === ')') {
+      depth--;
+      if (depth === 0) return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+/**
+ * Remove a createRouter(...) call from code content, handling nested parentheses.
+ * @param {string} content
+ * @returns {string}
+ */
+function removeCreateRouterCall(content) {
+  const pattern = /\n?\s*(const\s+router\s*=\s*createRouter|export\s+default\s+createRouter)\s*\(/g;
+  let match;
+  while ((match = pattern.exec(content)) !== null) {
+    const openParenIndex = content.indexOf('(', match.index + match[0].length - 1);
+    if (openParenIndex === -1) continue;
+
+    const closeParenIndex = matchBalancedParens(content, openParenIndex);
+    if (closeParenIndex === -1) continue;
+
+    // Find trailing semicolon and whitespace after the closing paren
+    const restStart = closeParenIndex + 1;
+    const restMatch = content.slice(restStart).match(/^\s*;?\s*/);
+    const restEnd = restStart + (restMatch ? restMatch[0].length : 0);
+
+    content = content.slice(0, match.index) + '\n' + content.slice(restEnd);
+    // Reset regex since we modified the string
+    pattern.lastIndex = 0;
+  }
+  return content;
+}
+
+/**
  * Recursively list all file paths under a directory.
  * @param {string} dir
  * @returns {string[]}
@@ -188,26 +235,15 @@ export function transformRouterContent(content) {
   );
 
   // Step 2: Remove lines that create and export the router instance
-  // Match: const router = createRouter(...)
-  //        export default router
-  // Also handle: export default createRouter(...)
-  // We need to handle multi-line createRouter calls too
+  // Uses balanced-parentheses helper to correctly handle nested parens
+  // (e.g. createWebHistory() inside createRouter({...}))
 
-  // Remove: const router = createRouter({...}) — may span multiple lines
-  result = result.replace(
-    /\n?\s*const\s+router\s*=\s*createRouter\s*\([^)]*\)\s*;?\s*/g,
-    '\n',
-  );
+  // Remove: const router = createRouter({...}) and export default createRouter({...})
+  result = removeCreateRouterCall(result);
 
   // Remove: export default router
   result = result.replace(
     /\n?\s*export\s+default\s+router\s*;?\s*/g,
-    '\n',
-  );
-
-  // Remove: export default createRouter(...)
-  result = result.replace(
-    /\n?\s*export\s+default\s+createRouter\s*\([^)]*\)\s*;?\s*/g,
     '\n',
   );
 
