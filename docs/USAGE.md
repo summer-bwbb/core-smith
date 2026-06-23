@@ -103,7 +103,7 @@ This analyzes your project and detects:
 - TypeScript configuration
 - Build tool (Vite, Webpack)
 
-The scan writes its findings to a `.coresmith/scan.json` state file.
+The scan writes its findings to `state.json` (see [Configuration Reference](#configuration-reference) for location).
 
 ### Step 3: Confirm and configure
 
@@ -111,7 +111,7 @@ The scan writes its findings to a `.coresmith/scan.json` state file.
 /cs:confirm
 ```
 
-The agent presents the scan results and lets you choose which directories to extract into the core package. This phase is purely conversational -- no files are written until you confirm.
+The agent presents the scan results and lets you choose which directories to extract into the core package. This phase is purely conversational -- no *project files* are written until you confirm.
 
 Common decisions:
 - Which `src/` subdirectories belong in the shared core?
@@ -174,23 +174,24 @@ Your original `src/` directory is preserved. You can remove it once you've verif
 | TypeScript         | tsconfig.json analysis, compiler options               |
 | Build Tool         | Vite (preferred) or Webpack                            |
 
-**Output:** `.coresmith/scan.json` -- a structured JSON file with all detected configuration.
+**Output:** `state.json` -- all scan results are written to the unified state file (see [Configuration Reference](#configuration-reference) for location).
 
-**Example scan.json:**
+**Example state.json (scan output):**
 
 ```json
 {
-  "projectName": "my-vue-app",
-  "rootDir": "/path/to/my-vue-app",
-  "sourceDir": "src",
-  "detectedDirs": ["components", "composables", "stores", "utils", "styles"],
+  "projectRoot": "/home/user/my-vue-app",
+  "detectedDirs": ["composables", "stores", "utils"],
+  "allSrcDirs": ["components", "composables", "router", "stores", "styles", "utils", "views"],
   "uiFramework": { "name": "element-plus", "version": "^2.4.0" },
-  "router": { "detected": true, "configPath": "src/router/index.ts" },
-  "stateManager": { "name": "pinia", "version": "^2.1.0" },
-  "pathAliases": { "@": "src" },
-  "typescript": { "detected": true },
-  "buildTool": "vite",
-  "packageManager": "pnpm"
+  "aliasPattern": "@/",
+  "routerType": "static",
+  "packageManager": "pnpm",
+  "dependencies": {
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.0"
+  }
 }
 ```
 
@@ -205,10 +206,10 @@ Your original `src/` directory is preserved. You can remove it once you've verif
 - Confirm the core package name (`@<project>/core`)
 
 **Behavior:**
-- Purely conversational -- no files written
+- Purely conversational -- no *project files* are written
 - Agent presents a summary and asks for confirmation
 - You can modify selections before proceeding
-- Writes confirmed settings to `.coresmith/config.json`
+- Confirmed settings are merged into `state.json` when extraction runs
 
 ### Phase 3: Core Extraction (`/cs:extract`)
 
@@ -319,42 +320,49 @@ When you modify shared modules in `packages/core/`, the changes propagate to all
 
 ## Configuration Reference
 
-CoreSmith stores its state in a `.coresmith/` directory at the project root.
+CoreSmith stores all pipeline state in a single `state.json` file.
+
+### State File Location
+
+- **Linux / macOS:** `/tmp/coresmith/state.json`
+- **Windows:** `<projectRoot>/.coresmith/state.json`
+- **Fallback:** If `/tmp` is not writable on Linux/Mac, falls back to `<projectRoot>/.coresmith/state.json`
 
 ### state.json
 
-The main state file tracks the full pipeline state.
+The single state file tracks the full pipeline state. It is written by the scan phase and updated by subsequent phases.
 
-| Field               | Type     | Description                                           |
-|---------------------|----------|-------------------------------------------------------|
-| `projectName`       | `string` | NPM-compatible package name derived from project dir  |
-| `rootDir`           | `string` | Absolute path to the project root                     |
-| `sourceDir`         | `string` | Relative path to the source directory (default: `src`)|
-| `corePackage`       | `object` | Core package configuration                            |
-| `corePackage.name`  | `string` | NPM package name (e.g., `@my-app/core`)               |
-| `corePackage.path`  | `string` | Relative path to core package (default: `packages/core`)|
-| `corePackage.dirs`  | `string[]` | Directories extracted into core                     |
-| `apps`              | `object[]` | List of created custom apps                          |
-| `apps[].name`       | `string` | App name                                              |
-| `apps[].path`       | `string` | Relative path to app (e.g., `apps/admin-panel`)       |
-| `phase`             | `string` | Current pipeline phase: `scanned`, `confirmed`, `extracted`, `created` |
-| `createdAt`         | `string` | ISO timestamp of initial scan                         |
-| `updatedAt`         | `string` | ISO timestamp of last modification                    |
+| Field              | Type       | Description                                              |
+|--------------------|------------|----------------------------------------------------------|
+| `projectRoot`      | `string`   | Absolute path to the project root                        |
+| `detectedDirs`     | `string[]` | Extractable source directories (e.g. `composables`, `stores`, `utils`) |
+| `allSrcDirs`       | `string[]` | All first-level directories found under `src/`           |
+| `uiFramework`      | `object`   | Detected UI framework (`{ name, version }`) or `null`    |
+| `aliasPattern`     | `string`   | Import alias pattern (e.g. `@/`)                         |
+| `routerType`       | `string`   | Router type: `static`, `dynamic`, or `mixed`             |
+| `packageManager`   | `string`   | Detected package manager: `pnpm`, `npm`, `yarn`, or `unknown` |
+| `dependencies`     | `object`   | Core dependency versions (`vue`, `vue-router`, `pinia`)  |
+| `packageName`      | `string`   | Core package name (set by extract, e.g. `@my-app/core`)  |
+| `customApps`       | `string[]` | Names of created custom apps (set by create)             |
 
-### scan.json
+**Example state.json:**
 
-Scan results from Phase 1. See [Phase 1: Project Scan](#phase-1-project-scan-csscan) for the full schema.
-
-### config.json
-
-Confirmed configuration from Phase 2.
-
-| Field           | Type       | Description                              |
-|-----------------|------------|------------------------------------------|
-| `includedDirs`  | `string[]` | Directories selected for core extraction |
-| `excludedDirs`  | `string[]` | Directories excluded from extraction     |
-| `routerStrategy`| `string`   | `shared` or `per-app`                    |
-| `storeStrategy` | `string`   | `shared` or `per-app`                    |
+```json
+{
+  "projectRoot": "/home/user/my-vue-app",
+  "detectedDirs": ["composables", "stores", "utils"],
+  "allSrcDirs": ["components", "composables", "router", "stores", "styles", "utils", "views"],
+  "uiFramework": { "name": "element-plus", "version": "^2.4.0" },
+  "aliasPattern": "@/",
+  "routerType": "static",
+  "packageManager": "pnpm",
+  "dependencies": {
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.0"
+  }
+}
+```
 
 ---
 
@@ -420,12 +428,12 @@ cd /path/to/your-vue3-project
 node <skills-dir>/scripts/cli.mjs analyze
 ```
 
-Scans the current directory and writes `.coresmith/scan.json`.
+Scans the current directory and writes results to `state.json`.
 
 #### `extract` -- Phase 3: Extract Core
 
 ```shell
-node <skills-dir>/scripts/cli.mjs extract --config .coresmith/config.json
+node <skills-dir>/scripts/cli.mjs extract --state /tmp/coresmith/state.json
 ```
 
 Creates `packages/core/` based on the confirmed configuration.
@@ -442,23 +450,18 @@ Scaffolds a new app under `apps/<app-name>/`.
 
 | Option            | Description                          | Commands       |
 |-------------------|--------------------------------------|----------------|
-| `--config <path>` | Path to config JSON                  | `extract`      |
-| `--output <path>` | Custom output directory              | `extract`      |
-| `--name <name>`   | Override project name                | `create`       |
-| `--dry-run`       | Preview actions without writing      | `extract`, `create` |
-| `--verbose`       | Show detailed output                 | All            |
+| `--state <path>`  | Path to state file                   | All            |
+| `--confirm`       | Confirm extraction (required to write) | `extract`    |
+| `--name <name>`   | App name (required)                  | `create`       |
 | `--help`          | Show command help                    | All            |
 
 ### State Files
 
-All state is stored in `.coresmith/` at the project root:
+All state is stored in a single `state.json` file. The location depends on your platform:
 
-```
-.coresmith/
-  scan.json       Phase 1 output (project analysis)
-  config.json     Phase 2 output (confirmed settings)
-  state.json      Full pipeline state tracking
-```
+- **Linux / macOS:** `/tmp/coresmith/state.json`
+- **Windows:** `.coresmith/state.json` (project root)
+- **Fallback:** If `/tmp` is not writable on Linux/Mac, falls back to `.coresmith/state.json`
 
 ---
 
