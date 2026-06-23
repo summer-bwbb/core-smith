@@ -1,0 +1,33 @@
+{
+  "name": "core-smith-skill",
+  "version": "0.0.1",
+  "description": "Transform Vue3 monolith projects into Monorepo core-package architecture (packages/core + apps/base-app). Supports 9 AI coding platforms with slash commands and 3 installation methods.",
+  "author": "summer-xbw",
+  "license": "MIT",
+  "keywords": ["vue3", "monorepo", "core-package", "agent-skill", "ai-coding-assistant", "pnpm", "scaffolding"],
+  "files": [
+    "skills/",
+    ".claude/",
+    ".cursor/",
+    ".codex/",
+    ".gemini/",
+    ".kimi/",
+    ".qoder/",
+    ".trae/",
+    ".opencode/",
+    ".github/",
+    ".claude-plugin/",
+    "scripts/",
+    "docs/",
+    "SKILL.md",
+    "AGENTS.md",
+    "GEMINI.md",
+    "metadata.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "preuninstall": "node scripts/preuninstall.js"
+  }
+}

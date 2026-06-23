@@ -1,0 +1,12 @@
+{
+  "name": "core-smith",
+  "version": "0.0.1",
+  "description": "Transform Vue3 monolith projects into Monorepo core-package architecture. Provides 4-phase pipeline: scan, confirm, extract, create. Generates packages/core with extracted modules and apps/base-app with full Vue3 scaffolding. Supports custom app creation with UI framework following.",
+  "author": "summer-xbw",
+  "date": "2026-06-23",
+  "references": [
+    "https://vuejs.org/",
+    "https://pnpm.io/workspaces",
+    "https://vitejs.dev/guide/build.html#library-mode"
+  ]
+}

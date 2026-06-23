@@ -1,0 +1,9 @@
+{
+  "name": "core-smith",
+  "version": "0.0.1",
+  "description": "Transform Vue3 monolith projects into Monorepo core-package architecture",
+  "author": "summer-xbw",
+  "license": "MIT",
+  "skills": "skills/",
+  "commands": ".claude/commands/"
+}
