@@ -69,14 +69,13 @@ describe('cli.mjs', () => {
   });
 
   describe('analyze', () => {
-    it('should attempt to load analyzer module', async () => {
-      // Since analyzer.mjs doesn't exist yet, we expect a module-not-found error
-      const { stderr, code } = await runCli(['analyze']);
-      assert.strictEqual(code, 1);
-      // Should get an error about the missing module
+    it('should run analyze command successfully', async () => {
+      const { stdout, code } = await runCli(['analyze']);
+      // analyze now works — should exit 0 and print SCAN_COMPLETE
+      assert.strictEqual(code, 0);
       assert.ok(
-        stderr.includes('Error') || stderr.includes('Cannot find'),
-        `stderr: ${stderr}`
+        stdout.includes('SCAN_COMPLETE') || stdout.includes('[analyzer]'),
+        `stdout: ${stdout}`
       );
     });
   });

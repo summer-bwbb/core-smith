@@ -86,7 +86,7 @@ async function main() {
     switch (args.command) {
       case 'analyze': {
         const { analyze } = await import('./lib/analyzer.mjs');
-        await analyze(args.statePath);
+        await analyze(process.cwd());
         break;
       }
       case 'extract': {
