@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "Read(//tmp/**)",
+      "Read(//c/Users/SUMMER/AppData/Local/Temp/superpowers/**)",
+      "Bash(ls /tmp/superpowers/skills/)",
+      "Read(//tmp/superpowers/**)",
+      "Bash(cat /tmp/superpowers/README.md | head -150)",
+      "Bash(cat /tmp/superpowers/README.md | grep -A 50 \"Manual\" || cat /tmp/superpowers/README.md | grep -A 30 \"Skills\" | head -50)"
+    ]
+  }
+}
