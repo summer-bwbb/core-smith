@@ -46,7 +46,7 @@ The preuninstall script removes all CoreSmith files from platform directories.
 ### Method 3: Manual Install
 
 ```shell
-git clone https://github.com/summer-xbw/core-smith.git
+git clone https://github.com/summer-bwbb/core-smith.git
 ```
 
 Then copy the skill files to your assistant's config directory:
@@ -95,6 +95,7 @@ CoreSmith requires a Vue3 + TypeScript project with `src/`, `package.json`, and 
 ```
 
 This analyzes your project and detects:
+
 - Source directories (`src/components/`, `src/stores/`, `src/utils/`, etc.)
 - UI framework (Element Plus, Ant Design Vue, Naive UI, Vuetify, etc.)
 - Router setup (Vue Router)
@@ -114,6 +115,7 @@ The scan writes its findings to `state.json` (see [Configuration Reference](#con
 The agent presents the scan results and lets you choose which directories to extract into the core package. This phase is purely conversational -- no *project files* are written until you confirm.
 
 Common decisions:
+
 - Which `src/` subdirectories belong in the shared core?
 - Should the router config be included in core or stay in each app?
 - Which stores are shared vs app-specific?
@@ -125,6 +127,7 @@ Common decisions:
 ```
 
 This creates the `packages/core/` directory with:
+
 - Confirmed source files copied from `src/`
 - A Vite library-mode build configuration
 - Rewritten internal imports (cross-module references use package paths)
@@ -138,6 +141,7 @@ This creates the `packages/core/` directory with:
 ```
 
 Scaffolds `apps/base-app/` with:
+
 - Full Vue3 + Vite application setup
 - Vue Router configuration (if detected)
 - Pinia store setup (if detected)
@@ -165,7 +169,7 @@ Your original `src/` directory is preserved. You can remove it once you've verif
 **What it detects:**
 
 | Detection Area     | Details                                                |
-|--------------------|--------------------------------------------------------|
+| ------------------ | ------------------------------------------------------ |
 | Source directories | `components/`, `composables/`, `stores/`, `utils/`, `styles/`, `hooks/`, `types/`, `assets/` |
 | UI Framework       | Element Plus, Ant Design Vue, Naive UI, Vuetify, PrimeVue |
 | Router             | Vue Router presence and configuration file location    |
@@ -200,12 +204,14 @@ Your original `src/` directory is preserved. You can remove it once you've verif
 **Purpose:** Review scan results and select what to include in the core package.
 
 **What you can customize:**
+
 - Select/deselect source directories for extraction
 - Decide whether router config goes to core or stays app-specific
 - Choose which stores are shared vs app-specific
 - Confirm the core package name (`@<project>/core`)
 
 **Behavior:**
+
 - Purely conversational -- no *project files* are written
 - Agent presents a summary and asks for confirmation
 - You can modify selections before proceeding
@@ -217,7 +223,7 @@ Your original `src/` directory is preserved. You can remove it once you've verif
 
 **What gets created:**
 
-```
+```text
 packages/
   core/
     src/
@@ -233,6 +239,7 @@ packages/
 ```
 
 **Import rewriting:**
+
 - Internal cross-references between copied modules are rewritten to use relative paths within `packages/core/src/`
 - The barrel `index.ts` exports all public APIs
 - `package.json` `exports` field maps `.` and subpath imports
@@ -243,7 +250,7 @@ packages/
 
 **What gets created:**
 
-```
+```text
 apps/
   <name>/
     src/
@@ -258,6 +265,7 @@ apps/
 ```
 
 **Automatic setup:**
+
 - `vite.config.ts` includes an alias so `@<project>/core` resolves to `../../packages/core/src` during development
 - Vue Router, Pinia, and UI framework are configured based on Phase 1 scan results
 - `pnpm-workspace.yaml` and root `package.json` are created if they don't exist
@@ -275,6 +283,7 @@ After extracting the core package, you can create as many custom apps as needed:
 ```
 
 Each app:
+
 - Lives under `apps/<name>/`
 - Has its own `package.json`, `vite.config.ts`, and `tsconfig.json`
 - Imports shared modules from `packages/core`
@@ -283,7 +292,7 @@ Each app:
 
 **Directory structure after multiple apps:**
 
-```
+```text
 my-vue-app/
   packages/
     core/                  Shared modules (one copy)
@@ -333,7 +342,7 @@ CoreSmith stores all pipeline state in a single `state.json` file.
 The single state file tracks the full pipeline state. It is written by the scan phase and updated by subsequent phases.
 
 | Field              | Type       | Description                                              |
-|--------------------|------------|----------------------------------------------------------|
+| ------------------ | ---------- | -------------------------------------------------------- |
 | `projectRoot`      | `string`   | Absolute path to the project root                        |
 | `detectedDirs`     | `string[]` | Extractable source directories (e.g. `composables`, `stores`, `utils`) |
 | `allSrcDirs`       | `string[]` | All first-level directories found under `src/`           |
@@ -396,6 +405,7 @@ CoreSmith generates `pnpm-workspace.yaml` during Phase 4. If you use npm or yarn
 ### "Import resolution errors after extraction"
 
 This usually means an import path was not correctly rewritten. Check:
+
 1. The import in the consuming file
 2. The exports map in `packages/core/package.json`
 3. The alias configuration in the app's `vite.config.ts`
@@ -449,7 +459,7 @@ Scaffolds a new app under `apps/<app-name>/`.
 ### Options
 
 | Option            | Description                          | Commands       |
-|-------------------|--------------------------------------|----------------|
+| ----------------- | ------------------------------------ | -------------- |
 | `--state <path>`  | Path to state file                   | All            |
 | `--confirm`       | Confirm extraction (required to write) | `extract`    |
 | `--name <name>`   | App name (required)                  | `create`       |
