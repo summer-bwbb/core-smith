@@ -15,7 +15,8 @@
       "Bash(node --test skills/scripts/__tests__/*.test.mjs)",
       "Bash(bash .claude/skills/subagent-driven-development/scripts/review-package 7cb1348 24c6a65)",
       "Bash(openspec list *)",
-      "Bash(openspec instructions *)"
+      "Bash(openspec instructions *)",
+      "Bash(npm pack *)"
     ]
   }
 }

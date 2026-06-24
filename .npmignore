@@ -1,0 +1,11 @@
+# Development files
+.coresmith/
+.claude/settings.json
+openspec/
+.git/
+.gitignore
+
+# Platform-specific local configs
+*.log
+.DS_Store
+Thumbs.db
